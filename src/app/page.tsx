@@ -5,12 +5,11 @@ import Skills3D from "@/components/Skills3D";
 import Services from "@/components/Services";
 import Work from "@/components/Work";
 import Resume from "@/components/Resume";
-import Certificates from "@/components/Certificates";
 import Contact from "@/components/Contact";
 import Footer from "@/components/Footer";
 import ParticleField from "@/components/ParticleField";
 import MagicalCursor from "@/components/MagicalCursor";
-
+import Certificates from "@/components/Certificates";
 export default function Home() {
   return (
     <>

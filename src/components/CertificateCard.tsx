@@ -1,175 +1,120 @@
-"use client";
-
-import { useState } from "react";
-import { motion } from "framer-motion";
-import { Eye, ShieldCheck } from "lucide-react";
-import { Certificate } from "@/types/certificate";
+import React from 'react';
+import { Certificate } from '../types/certificate';
 
 interface CertificateCardProps {
   certificate: Certificate;
-  index: number;
+  index?: number;
 }
 
-export default function CertificateCard({ certificate, index }: CertificateCardProps) {
-  const [previewUrl, setPreviewUrl] = useState<string | null>(null);
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-
-  // Cache for preloaded PDF previews (to avoid reloading same PDF multiple times)
-  const previewCache = new Map<string, string>();
-
-  // Load PDF and render first page as a data URL using pdf.js from CDN
-  const loadPdfPreview = async (pdfPath: string) => {
-    // Check cache first
-    if (previewCache.has(pdfPath)) {
-      setPreviewUrl(previewCache.get(pdfPath) as string);
-      setLoading(false);
-      return;
-    }
-
-    setLoading(true);
-    setError(null);
-
-    try {
-      // Use a specific version of pdf.js from cdnjs
-      const pdfjsVersion = "4.10.38";
-      const { default: pdfjs } = await import(
-        `https://cdnjs.cloudflare.com/ajax/libs/pdf.js/${pdfjsVersion}/pdf.esm.js`
-      );
-
-      // Set the worker source
-      pdfjs.GlobalWorkerOptions.workerSrc = `https://cdnjs.cloudflare.com/ajax/libs/pdf.js/${pdfjsVersion}/pdf.worker.min.js`;
-
-      const loadingTask = pdfjs.getDocument(pdfPath);
-      const pdf = await loadingTask.promise;
-      const page = await pdf.getPage(1);
-      const viewport = page.getViewport({ scale: 1.5 }); // Scale for better quality
-      const canvas = document.createElement("canvas");
-      const context = canvas.getContext("2d");
-      if (!context) throw new Error("Could not get canvas context");
-      canvas.height = viewport.height;
-      canvas.width = viewport.width;
-      const renderContext = {
-        canvasContext: context,
-        viewport: viewport
-      };
-      await page.render(renderContext).promise;
-      const dataUrl = canvas.toDataURL("image/png");
-      previewCache.set(pdfPath, dataUrl);
-      setPreviewUrl(dataUrl);
-      setLoading(false);
-    } catch (err) {
-      console.error("Error loading PDF preview:", err);
-      setError("Failed to load preview");
-      setLoading(false);
-    }
-  };
+const CertificateCard: React.FC<CertificateCardProps> = ({ certificate, index = 0 }) => {
+  const delay = index * 100;
 
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 30 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.5, delay: index * 0.1 }}
-      className="group relative rounded-2xl bg-[#12121a] border border-[#1e1e2e] hover:border-[#6c63ff]/30 transition-all duration-300 overflow-hidden flex flex-col h-full cursor-pointer"
-      onMouseEnter={loadPdfPreview}
-      onMouseLeave={() => {
-        setPreviewUrl(null);
-        setLoading(false);
-        setError(null);
-      }}
+    <div
+      className="group relative bg-white dark:bg-gray-800 rounded-2xl shadow-md hover:shadow-xl transition-all duration-500 border border-gray-100 dark:border-gray-700 overflow-hidden animate-fade-in"
+      style={{ animationDelay: `${delay}ms` }}
     >
-      {/* Gradient overlay on hover */}
-      <div className="absolute inset-0 bg-gradient-to-br from-[#6c63ff]/5 to-[#00d4aa]/5 opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
+      {/* PDF Preview Area */}
+      <div className="relative aspect-[4/3] bg-gradient-to-br from-gray-50 to-gray-100 dark:from-gray-700 dark:to-gray-800 flex items-center justify-center overflow-hidden">
+        {/* Document Icon Preview */}
+        <div className="relative w-32 h-40 bg-white rounded-lg shadow-lg border border-gray-200 dark:border-gray-600 dark:bg-gray-700 flex flex-col items-center justify-center p-4 group-hover:scale-105 transition-transform duration-300">
+          {/* Document top fold */}
+          <div className="absolute top-0 left-0 right-0 h-4 bg-gradient-to-b from-blue-600 to-blue-700 rounded-t-lg" />
+          {/* Document content lines */}
+          <div className="relative z-10 space-y-2 w-full">
+            <div className="h-2 bg-gray-300 dark:bg-gray-500 rounded w-3/4" />
+            <div className="h-2 bg-gray-300 dark:bg-gray-500 rounded w-1/2" />
+            <div className="h-2 bg-gray-300 dark:bg-gray-500 rounded w-5/6" />
+            <div className="h-2 bg-gray-300 dark:bg-gray-500 rounded w-2/3" />
+          </div>
+          {/* Certificate seal/icon */}
+          <div className="absolute bottom-3 right-3 w-8 h-8 bg-gradient-to-br from-amber-400 to-amber-600 rounded-full opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center">
+            <svg className="w-5 h-5 text-white" fill="currentColor" viewBox="0 0 20 20">
+              <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
+            </svg>
+          </div>
+        </div>
 
-      {/* Certificate Preview/Image */}
-      <div className="relative h-40 bg-gradient-to-br from-[#0a0a0f] to-[#12121a] overflow-hidden">
-        {/* Preview image or loading state or error state */}
-        {previewUrl ? (
-          <img
-            src={previewUrl}
-            alt={`${certificate.name} preview`}
-            className="absolute inset-0 w-full h-full object-contain"
-          />
-        ) : loading ? (
-          <div className="absolute inset-0 flex items-center justify-center">
-            <div className="w-8 h-8 border-2 border-[#6c63ff] border-t-transparent rounded-full animate-spin mx-auto" />
-          </div>
-        ) : error ? (
-          <div className="absolute inset-0 flex items-center justify-center text-[#8888a0] text-sm">
-            {error}
-          </div>
-        ) : (
-          {/* Default SVG icon (document) */}
-          <div className="absolute inset-0 flex items-center justify-center">
-            <div className="w-16 h-20 rounded-lg bg-[#6c63ff]/20 flex items-center justify-center">
-              <svg
-                xmlns="http://www.w3.org/2000/svg"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="1.5"
-                className="w-8 h-10 text-[#6c63ff]"
-              >
-                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
-                <polyline points="14 2 14 8 20 8" />
-              </svg>
-            </div>
-          </div>
-        )}
-
-        {/* Decorative elements */}
-        <div className="absolute top-3 right-3 w-2 h-2 rounded-full bg-[#00d4aa]" />
-        <div className="absolute bottom-3 left-3 w-1.5 h-1.5 rounded-full bg-[#6c63ff]" />
+        {/* Hover overlay */}
+        <div className="absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center">
+          <span className="text-white font-medium px-4 py-2 bg-blue-600 rounded-lg shadow-lg transform translate-y-4 group-hover:translate-y-0 transition-transform duration-300">
+            View Certificate
+          </span>
+        </div>
       </div>
 
-      <div className="p-5 flex flex-col flex-1 relative z-10">
-        {/* Title */}
-        <h3 className="text-lg font-semibold text-[#ededed] group-hover:text-[#6c63ff] transition-colors mb-2 line-clamp-2">
+      {/* Card Content */}
+      <div className="p-6">
+        {/* Issuer Badge */}
+        {certificate.issuer && (
+          <span className="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-300 mb-3">
+            <svg className="w-3 h-3 mr-1" fill="currentColor" viewBox="0 0 20 20">
+              <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
+            </svg>
+            {certificate.issuer}
+          </span>
+        )}
+
+        {/* Certificate Name */}
+        <h3 className="text-lg font-bold text-gray-900 dark:text-white mb-2 line-clamp-2 group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors duration-300">
           {certificate.name}
         </h3>
 
-        {/* Issuer and Date */}
-        {(certificate.issuer || certificate.date) && (
-          <div className="flex items-center gap-2 text-xs text-[#8888a0] mb-3">
-            {certificate.issuer && <span>{certificate.issuer}</span>}
-            {certificate.issuer && certificate.date && (
-              <span className="text-[#2a2a3e]">·</span>
-            )}
-            {certificate.date && <span>{certificate.date}</span>}
-          </div>
+        {/* Date */}
+        {certificate.date && (
+          <p className="text-sm text-gray-500 dark:text-gray-400 mb-3 flex items-center">
+            <svg className="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+            </svg>
+            {certificate.date}
+          </p>
         )}
 
         {/* Description */}
         {certificate.description && (
-          <p className="text-sm text-[#8888a0] mb-4 line-clamp-2 flex-1">
+          <p className="text-sm text-gray-600 dark:text-gray-300 mb-4 line-clamp-3">
             {certificate.description}
           </p>
         )}
 
-        {/* Action buttons */}
-        <div className="flex gap-2 mt-auto">
-          <a
-            href={certificate.pdfPath}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-lg bg-[#1e1e2e] text-[#ededed] hover:bg-[#6c63ff]/20 hover:text-[#6c63ff] transition-colors border border-[#2a2a3e] hover:border-[#6c63ff]/30"
-          >
-            <Eye size={12} />
-            View Certificate
-          </a>
+        {/* Action Buttons */}
+        <div className="flex flex-wrap gap-2 pt-4 border-t border-gray-100 dark:border-gray-700">
+          {/* View Certificate Button */}
+          {certificate.pdfPath && (
+            <a
+              href={certificate.pdfPath}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="flex-1 flex items-center justify-center px-4 py-2.5 bg-gradient-to-r from-blue-600 to-blue-700 text-white text-sm font-medium rounded-lg hover:from-blue-700 hover:to-blue-800 transition-all duration-300 shadow-md hover:shadow-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 dark:focus:ring-offset-gray-800 group"
+            >
+              <svg className="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+              </svg>
+              View PDF
+            </a>
+          )}
+
+          {/* Verify Certificate Button */}
           {certificate.verifyUrl && (
             <a
               href={certificate.verifyUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-lg bg-[#6c63ff]/10 text-[#6c63ff] hover:bg-[#6c63ff]/20 transition-colors border border-[#6c63ff]/30"
+              className="flex-1 flex items-center justify-center px-4 py-2.5 bg-white dark:bg-gray-700 text-gray-700 dark:text-gray-200 text-sm font-medium rounded-lg border border-gray-300 dark:border-gray-600 hover:bg-gray-50 dark:hover:bg-gray-600 transition-all duration-300 shadow-sm hover:shadow-md focus:outline-none focus:ring-2 focus:ring-gray-500 focus:ring-offset-2 dark:focus:ring-offset-gray-800"
             >
-              <ShieldCheck size={12} />
-              Verify / Credential Link
+              <svg className="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+              </svg>
+              Verify
             </a>
           )}
         </div>
       </div>
-    </motion.div>
+
+      {/* Decorative accent bar */}
+      <div className="absolute bottom-0 left-0 right-0 h-1 bg-gradient-to-r from-blue-500 to-purple-500 transform scale-x-0 group-hover:scale-x-100 transition-transform duration-500 origin-left" />
+    </div>
   );
-}
+};
+
+export default CertificateCard;

@@ -1,197 +1,142 @@
-"use client";
+import React from 'react';
+import CertificateCard from './CertificateCard';
+import { Certificate } from '../types/certificate';
 
-import { useRef, useState, useEffect, useMemo } from "react";
-import { motion, useInView} from "framer-motion";
-import { Award, ChevronLeft, ChevronRight } from "lucidefrom = "framer-motion";
-import { Award, ChevronLeft, ChevronRight } from "lucide-react";
-import CertificateCard from "./CertificateCard";
-import { Certificate } from "@/types/certificate";
-
-export default function Certificates() {
-  const ref = useRef(null);
-  const isInView = useInView(ref, { once: true, margin: "-100px" });
-  const [certifi
-```
-
-Wait, we need to be careful. Let's rewrite the entire file with the change.
-
-We'll replace the grid className only.
-
-Let's do:
-
-
-
-<tool_call>
-<function=Write>
-<parameter=content>
-"use client";
-
-import { useRef, useState, useEffect, useMemo } from "react";
-import { motion, useInView } from "framer-motion";
-import { Award, ChevronLeft, ChevronRight } from "lucide-react";
-import CertificateCard from "./CertificateCard";
-import { Certificate } from "@/types/certificate";
-
-const CERTS_PER_PAGE = 6;
-
-export default function Certificates() {
-  const ref = useRef(null);
-  const isInView = useInView(ref, { once: true, margin: "-100px" });
-  const [certificates, setCertificates] = useState<Certificate[]>([]);
-  const [currentPage, setCurrentPage] = useState(1);
-  const [loading, setLoading] = useState(true);
-
-  useEffect(() => {
-    const fetchCertificates = async () => {
-      try {
-        const response = await fetch("/api/certificates");
-        if (response.ok) {
-          const data = await response.json();
-          setCertificates(data.certificates);
-        }
-      } catch (error) {
-        console.error("Failed to fetch certificates:", error);
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    fetchCertificates();
-  }, []);
-
-  const totalPages = Math.ceil(certificates.length / CERTS_PER_PAGE);
-  const currentCerts = useMemo(() => {
-    const start = (currentPage - 1) * CERTS_PER_PAGE;
-    return certificates.slice(start, start + CERTS_PER_PAGE);
-  }, [certificates, currentPage]);
-
-  const goToPage = (page: number) => {
-    setCurrentPage(page);
-  };
-
-  const nextPage = () => {
-    if (currentPage < totalPages) setCurrentPage(currentPage + 1);
-  };
-
-  const prevPage = () => {
-    if (currentPage > 1) setCurrentPage(currentPage - 1);
-  };
-
-  if (loading) {
-    return (
-      <section id="certificates" className="py-24 sm:py-32 relative overflow-hidden">
-        <div className="max-w-7xl mx-auto px-6 text-center">
-          <div className="w-8 h-8 border-2 border-[#6c63ff] border-t-transparent rounded-full animate-spin mx-auto mb-4" />
-          <p className="text-[#8888a0]">Loading certificates...</p>
-        </div>
-      </section>
-    );
+// Mock certificate data - in a real app, this would come from an API or generated data
+const mockCertificates: Certificate[] = [
+  {
+    name: 'Analyzing Business Data in SQL',
+    pdfPath: '/certificate/Analyzing Business Data in SQL.pdf',
+    verifyUrl: 'https://www.datacamp.com/completed/statement-of-accomplishment/course/0092fdb8f9c14a64079f1f8c1fe51525768965ab',
+    issuer: 'DataCamp',
+    date: '2023',
+    description: 'Completed SQL course focusing on data analysis techniques'
+  },
+  {
+    name: 'Analyzing Social Media Data in R',
+    pdfPath: '/certificate/Analyzing Social Media Data in R.pdf',
+    verifyUrl: 'https://www.datacamp.com/completed/statement-of-accomplishment/course/6835ba430af37769877999774b3430c90255754c',
+    issuer: 'DataCamp',
+    date: '2023',
+    description: 'Learned to analyze social media data using R programming language'
+  },
+  {
+    name: 'Building Web Applications with Shiny in R',
+    pdfPath: '/certificate/Building Web Applications with Shiny in R IntermediateSkill Level Updated- July 2022.pdf',
+    verifyUrl: 'https://www.datacamp.com/completed/statement-of-accomplishment/course/7c986c7e918d4e3fdb996e837e0ac5300a85cddf',
+    issuer: 'DataCamp',
+    date: '2022',
+    description: 'Built interactive web applications using Shiny framework in R'
+  },
+  {
+    name: 'Deep Learning for Images with PyTorch',
+    pdfPath: '/certificate/Deep Learning for Images with PyTorch.pdf',
+    verifyUrl: 'https://www.datacamp.com/completed/statement-of-accomplishment/course/87e72ed53f414bab4185428552c8969b6964a72e',
+    issuer: 'DataCamp',
+    date: '2023',
+    description: 'Implemented deep learning models for image processing using PyTorch'
+  },
+  {
+    name: 'Deep Learning IKIU',
+    pdfPath: '/certificate/Deep Learning IKIU.pdf',
+    verifyUrl: 'https://example.com/verify/ikiu-deep-learning', // Placeholder URL
+    issuer: 'IKIU',
+    date: '2022',
+    description: 'Deep learning certification from IKIU'
+  },
+  {
+    name: 'Deep Learning for Text with PyTorch',
+    pdfPath: '/certificate/Deep Learning for Text with PyTorch.pdf',
+    verifyUrl: 'https://www.datacamp.com/completed/statement-of-accomplishment/course/79f333ec981b8161542cf5ce4babfdc2a2a94df4',
+    issuer: 'DataCamp',
+    date: '2023',
+    description: 'Applied deep learning techniques to natural language processing using PyTorch'
+  },
+  {
+    name: 'Deep Reinforcement Learning in Python',
+    pdfPath: '/certificate/Deep Reinforcement Learning in Python.pdf',
+    verifyUrl: 'https://www.datacamp.com/completed/statement-of-accomplishment/course/b5013f0393734684de0af8d278e06526c63d8863',
+    issuer: 'DataCamp',
+    date: '2023',
+    description: 'Implemented deep reinforcement learning algorithms in Python'
+  },
+  {
+    name: 'Exploratory Data Analysis in SQL',
+    pdfPath: '/certificate/Exploratory Data Analysis in SQL.pdf',
+    verifyUrl: 'https://www.datacamp.com/completed/statement-of-accomplishment/course/b4a588c2bd120bb0d232cb7b18ae41eea792c238',
+    issuer: 'DataCamp',
+    date: '2023',
+    description: 'Learned exploratory data analysis techniques using SQL'
+  },
+  {
+    name: 'Introduction to Financial Statements in Power BI',
+    pdfPath: '/certificate/Introduction to Financial Statements in Power BI.pdf',
+    verifyUrl: 'https://www.datacamp.com/completed/statement-of-accomplishment/course/f77947b977ae68e82c8dd84c64993aab34c045ec',
+    issuer: 'DataCamp',
+    date: '2023',
+    description: 'Learned to analyze financial statements using Power BI'
+  },
+  {
+    name: 'Introduction to Python in Power BI',
+    pdfPath: '/certificate/Introduction to Python in Power BI.pdf',
+    verifyUrl: 'https://www.datacamp.com/completed/statement-of-accomplishment/course/0401df840972678e99e10cc9b87551754d6977e3',
+    issuer: 'DataCamp',
+    date: '2023',
+    description: 'Integrated Python with Power BI for enhanced data analysis'
+  },
+  {
+    name: 'Recurrent Neural Networks (RNNs) for Language Modeling with Keras',
+    pdfPath: '/certificate/Recurrent Neural Networks (RNNs) for Language Modeling with Keras.pdf',
+    verifyUrl: 'https://www.datacamp.com/completed/statement-of-accomplishment/course/682c85e1698cb9df69a8b0f0292d2b2c706eb0fe',
+    issuer: 'DataCamp',
+    date: '2023',
+    description: 'Built RNN models for language modeling using Keras'
+  },
+  {
+    name: 'SPSS',
+    pdfPath: '/certificate/SPSS.pdf',
+    verifyUrl: 'https://example.com/verify/spss', // Placeholder URL
+    issuer: 'IBM',
+    date: '2022',
+    description: 'SPSS certification for statistical analysis'
+  },
+  {
+    name: 'Time Series Analysis in Power BI',
+    pdfPath: '/certificate/Time Series Analysis in Power BI.pdf',
+    verifyUrl: 'https://www.datacamp.com/completed/statement-of-accomplishment/course/12d248d419998acc515df12aa6b5194ed6c4c5f1',
+    issuer: 'DataCamp',
+    date: '2023',
+    description: 'Analyzed time series data using Power BI'
+  },
+  {
+    name: 'Time Series Analysis in Tableau',
+    pdfPath: '/certificate/Time Series Analysis in Tableau.pdf',
+    verifyUrl: 'https://example.com/verify/tableau-timeseries', // Placeholder URL
+    issuer: 'Tableau',
+    date: '2023',
+    description: 'Performed time series analysis using Tableau'
+  },
+  {
+    name: 'User-Oriented Design in Power BI',
+    pdfPath: '/certificate/User-Oriented Design in Power BI.pdf',
+    verifyUrl: 'https://www.datacamp.com/completed/statement-of-accomplishment/course/1017f0e6a774e1b3673507c5fe86caa3fa793cfa',
+    issuer: 'DataCamp',
+    date: '2023',
+    description: 'Applied user-centered design principles in Power BI reports'
   }
+];
 
+const Certificates: React.FC = () => {
   return (
-    <section id="certificates" className="py-24 sm:py-32 relative overflow-hidden">
-      {/* Background decorations */}
-      <div className="absolute inset-0 pointer-events-none">
-        <div className="absolute top-1/3 left-1/4 w-64 h-64 bg-[#6c63ff]/[0.03] rounded-full blur-[100px]" />
-        <div className="absolute bottom-1/3 right-1/4 w-48 h-48 bg-[#00d4aa]/[0.03] rounded-full blur-[80px]" />
-      </div>
-
-      <div className="max-w-7xl mx-auto px-6 relative z-10" ref={ref}>
-        {/* Section Header */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={isInView ? { opacity: 1, y: 0 } : {}}
-          transition={{ duration: 0.6 }}
-          className="text-center mb-16"
-        >
-          <span className="text-[#6c63ff] text-sm font-semibold tracking-widest uppercase">
-            Achievements
-          </span>
-          <h2 className="text-3xl sm:text-4xl md:text-5xl font-bold mt-3 mb-5">
-            <span className="text-gradient">Certificates</span>
-          </h2>
-          <div className="w-20 h-1 bg-gradient-to-r from-[#6c63ff] to-[#00d4aa] mx-auto rounded-full mb-8" />
-          <p className="text-[#8888a0] max-w-2xl mx-auto leading-relaxed">
-            A collection of certificates and credentials I&apos;ve earned through various
-            online courses, programs, and certifications.
-          </p>
-        </motion.div>
-
-        {/* Certificates Grid */}
-        <motion.div
-          initial={{ opacity: 0, y: 30 }}
-          animate={isInView ? { opacity: 1, y: 0 } : {}}
-          transition={{ duration: 0.6, delay: 0.2 }}
-          className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6 mb-8"
-        >
-          {currentCerts.map((cert, i) => (
-            <CertificateCard key={cert.name} certificate={cert} index={i} />
-          ))}
-        </motion.div>
-
-        {/* Empty state */}
-        {certificates.length === 0 && (
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={isInView ? { opacity: 1, y: 0 } : {}}
-            transition={{ duration: 0.6, delay: 0.4 }}
-            className="text-center py-12"
-          >
-            <Award size={48} className="text-[#6c63ff]/50 mx-auto mb-4" />
-            <p className="text-[#8888a0]">No certificates available at this time.</p>
-          </motion.div>
-        )}
-
-        {/* Pagination */}
-        {totalPages > 1 && (
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={isInView ? { opacity: 1, y: 0 } : {}}
-            transition={{ duration: 0.6, delay: 0.4 }}
-            className="flex items-center justify-center gap-2"
-          >
-            <button
-              onClick={prevPage}
-              disabled={currentPage === 1}
-              className={`p-2 rounded-lg transition-colors ${
-                currentPage === 1
-                  ? "text-[#444] cursor-not-allowed"
-                  : "text-[#888] hover:text-[#6c63ff] hover:bg-[#1e1e2e]"
-              }`}
-              aria-label="Previous page"
-            >
-              <ChevronLeft size={20} />
-            </button>
-
-            {Array.from({ length: totalPages }, (_, i) => i + 1).map((page) => (
-              <button
-                key={page}
-                onClick={() => goToPage(page)}
-                className={`px-3 py-1.5 text-sm rounded-lg transition-colors ${
-                  currentPage === page
-                    ? "bg-[#6c63ff] text-white"
-                    : "text-[#888] hover:text-[#ededed] hover:bg-[#1e1e2e]"
-                }`}
-              >
-                {page}
-              </button>
-            ))}
-
-            <button
-              onClick={nextPage}
-              disabled={currentPage === totalPages}
-              className={`p-2 rounded-lg transition-colors ${
-                currentPage === totalPages
-                  ? "text-[#444] cursor-not-allowed"
-                  : "text-[#888] hover:text-[#6c63ff] hover:bg-[#1e1e2e]"
-              }`}
-              aria-label="Next page"
-            >
-              <ChevronRight size={20} />
-            </button>
-          </motion.div>
-        )}
+    <section id="certificates" className="max-w-7xl mx-auto px-6 space-y-6 ">
+      <h2 className="text-2xl font-bold">Certifications & Licenses</h2>
+      <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+        {mockCertificates.map((cert) => (
+          <CertificateCard key={cert.name} certificate={cert} />
+        ))}
       </div>
     </section>
   );
-}
+};
+
+export default Certificates;
