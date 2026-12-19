@@ -48,7 +48,7 @@ const skills = [
 export default function Resume() {
   const ref = useRef(null);
   const isInView = useInView(ref, { once: true, margin: "-100px" });
-  const downloadCV = '\Mohammad Hossein Azadi front-end.pdf'
+  const downloadCV = '\Mohammad Hossein Azadi - Data Science.pdf'
   return (
     <section id="resume" className="py-24 sm:py-32 relative">
       <div className="absolute top-0 left-1/2 -translate-x-1/2 w-3/4 h-px bg-gradient-to-r from-transparent via-[#1e1e2e] to-transparent" />
